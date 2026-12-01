@@ -21,7 +21,7 @@ Rodrigo é sócio do Leonardo e solicitou o sistema; Leonardo é quem desenvolve
 
 - Backend: Node.js + Express (ou Fastify) + TypeScript, em `backend/`.
 - Banco: PostgreSQL + Prisma, FIXADO na versão 7.10.0. Não atualize nem instale sem versão (`npm install prisma` puxa a 8.x, que é instável e muda o fluxo).
-- Frontend: React + TypeScript + Tailwind. Mobile: React Native.
+- App de celular (interface principal, atletas e admin): React Native, Android e iOS. Web (só admin, com mais funções): React + TypeScript + Tailwind.
 - Auth: somente Google OAuth. Papéis: admin (acesso total) e atleta (somente leitura).
 - Testes: Vitest ou Jest.
 
