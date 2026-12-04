@@ -918,6 +918,16 @@ O = maior ordem já existente nessa categoria + 1
 
 O valor gravado é fixo.
 
+### Reativação (decisão da organização, 03/12/2026)
+
+Regra atualizada: quando um atleta INATIVO volta a ATIVO, ele recebe uma **nova** ordem de entrada, no fim da fila da sua categoria (`maior ordem da categoria + 1`), e perde o grupo antigo.
+
+```text
+Motivo: o reativado não tem prioridade sobre quem já aguarda na fila de espera.
+```
+
+O número antigo não é reaproveitado por ninguém (8.2 continua valendo). A nova ordem só é gerada na mudança de não ativo para ATIVO; confirmar ATIVO em quem já está ativo não altera a ordem.
+
 ---
 
 ## Cadeia automática de fórmulas
@@ -1631,7 +1641,7 @@ CycleHistory
 # 11. Regras essenciais a preservar
 
 1. Grupos têm 4 atletas.
-2. Ordem de entrada é imutável.
+2. Ordem de entrada é imutável enquanto o atleta segue ativo; na reativação, recebe nova ordem no fim da fila da categoria (decisão de 03/12/2026). Nenhum número é reutilizado.
 3. Grupos já liberados não são reorganizados por entradas posteriores.
 4. Grupo futuro só entra com 4/4 + confirmação.
 5. Cada grupo possui 3 confrontos fixos.

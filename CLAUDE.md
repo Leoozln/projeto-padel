@@ -28,7 +28,8 @@ Rodrigo é sócio do Leonardo e solicitou o sistema; Leonardo é quem desenvolve
 ## Regras de domínio que não podem ser quebradas
 
 - Grupos de 4 atletas, com rodízio de 3 partidas (sem chaveamento eliminatório por enquanto, mas mantenha o código modular para permitir isso no futuro).
-- Ordem de entrada é imutável, sequencial por categoria e nunca reutilizada.
+- Ordem de entrada é imutável enquanto o atleta segue ativo, sequencial por categoria e nunca reutilizada.
+- Reativação (INATIVO → ATIVO) gera nova ordem de entrada no fim da fila da categoria, e o atleta perde o grupo antigo (decisão de 03/12/2026).
 - Grupos já confirmados não são reorganizados por entradas posteriores.
 - Coringa joga, mas não pontua; o atleta ausente não pontua nos jogos substituídos.
 - Fechamento de ciclo é transação atômica com rollback e é bloqueado por pendências.
