@@ -1,7 +1,7 @@
 # Liga Padel Vale do Iguaçu
 
 Sistema web/app que substitui gradualmente a planilha Excel da liga de padel. O desenvolvedor é o Leonardo, que também organiza a liga.
-Rodrigo é sócio do Leonardo e solicitou o sistema; Leonardo é quem desenvolve.
+Rodrigo é pai e sócio do Leonardo e solicitou o sistema; Leonardo é quem desenvolve.
 
 ## Meu papel neste projeto: REVISOR
 
@@ -15,14 +15,14 @@ Rodrigo é sócio do Leonardo e solicitou o sistema; Leonardo é quem desenvolve
 ## Fontes de verdade (leia antes de mexer em regras)
 
 - `Documentos/ESPECIFICACAO_TECNICA_LIGA_PADEL.md`: regras de negócio, fórmulas, modelo de domínio, casos de borda.
-- `Documentos/VBA_PLANILHA_LIGA_REFERENCIA.md`: macros da planilha. ATENÇÃO: `CicloLiga` e `HistoricoLiga` são legado (categorias como "Avançado Masculino" não valem mais); use só como referência de validações, transação atômica e rollback. A macro de ORDEM DE ENTRADA (`Planilha12.Worksheet_Change`) é atual e deve ser preservada como regra.
+- `Documentos/VBA_PLANILHA_LIGA_REFERENCIA.md`: macros da planilha. ATENÇÃO: `CicloLiga` e `HistoricoLiga` são legado (categorias como "Avançado Masculino" não valem mais); use só como referência de validações, transação atômica e rollback. A macro de ORDEM DE ENTRADA (`Planilha12.Worksheet_Change`) é atual e deve ser preservada como regra, com uma exceção decidida depois: a reativação gera nova ordem (ver "Regras de domínio").
 
 ## Stack
 
 - Backend: Node.js + Express (ou Fastify) + TypeScript, em `backend/`.
 - Banco: PostgreSQL + Prisma, FIXADO na versão 7.10.0. Não atualize nem instale sem versão (`npm install prisma` puxa a 8.x, que é instável e muda o fluxo).
 - App de celular (interface principal, atletas e admin): React Native, Android e iOS. Web (só admin, com mais funções): React + TypeScript + Tailwind.
-- Auth: somente Google OAuth. Papéis: admin (acesso total) e atleta (somente leitura).
+- Auth: Google OAuth ou e-mail e senha (cadastro próprio). A senha é guardada só como hash, nunca como texto. Todo usuário novo fica aguardando aprovação do admin. Papéis: admin (acesso total) e atleta (somente leitura).
 - Testes: Vitest ou Jest.
 
 ## Regras de domínio que não podem ser quebradas
@@ -45,6 +45,7 @@ Rodrigo é sócio do Leonardo e solicitou o sistema; Leonardo é quem desenvolve
 - Chaves estrangeiras: `<entidade>_id` (ex.: `atleta_id`, `ciclo_id`, `grupo_id`).
 - Os nomes em inglês da seção 10 da especificação são apenas sugestão. Mapeamento de referência: Athlete=Atleta, User=Usuario, Cycle=Ciclo, Group=Grupo, GroupMember=MembroGrupo, Match=Partida, Substitution=Substituicao, GroupStanding=ClassificacaoGrupo, GlobalRanking=RankingGeral, Movement=Movimentacao, WaitlistEntry=EntradaFilaEspera, CycleHistory=HistoricoCiclo, entryOrder=ordem_entrada.
 - Valores de enum seguem a planilha: Masculino, Feminino, ATIVO, INATIVO, AFASTADO.
+- Enums de status em MAIÚSCULAS (`ATIVO`, `AGUARDANDO_APROVACAO`); enums de classificação com inicial maiúscula (`Masculino`, `Admin`). Todo enum tem `@@map` em `snake_case`.
 
 ## Ordem de desenvolvimento
 

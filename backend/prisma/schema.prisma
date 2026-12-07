@@ -11,3 +11,63 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// ENUM -- Um valor de preenchimento do campo na tabela ja pre-definido
+// É como se eu criasse uma variavel e uso os valores dessa criação como parametros nas tabelas
+enum Categoria {
+  Masculino
+  Feminino
+
+  @@map("categoria")
+}
+
+enum StatusAtleta {
+  ATIVO
+  INATIVO
+  AFASTADO
+
+  @@map("status_atleta")
+}
+
+enum PapelUsuario {
+  Admin
+  Atleta
+
+  @@map("papel_usuario")
+}
+
+enum StatusUsuario {
+  AGUARDANDO_APROVACAO
+  APROVADO
+
+  @@map("status_usuario")
+}
+
+model Atleta {
+  id           Int          @id @default(autoincrement())
+  codigo       String       @unique
+  nome         String
+  categoria    Categoria
+  status       StatusAtleta
+  dataCadastro DateTime     @map("data_cadastro")
+  observacoes  String?
+  ordemEntrada Int?         @map("ordem_entrada")
+  usuario      Usuario?
+
+  @@unique([categoria, ordemEntrada])
+  @@map("atletas")
+}
+
+model Usuario {
+  id        Int           @id @default(autoincrement())
+  googleId  String?       @unique @map("google_id")
+  email     String        @unique
+  senhaHash String?       @map("senha_hash")
+  nome      String
+  papel     PapelUsuario  @default(Atleta)
+  status    StatusUsuario @default(AGUARDANDO_APROVACAO)
+  atletaId  Int?          @unique @map("atleta_id")
+  atleta    Atleta?       @relation(fields: [atletaId], references: [id])
+
+  @@map("usuarios")
+}
