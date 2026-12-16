@@ -51,21 +51,22 @@ enum StatusCiclo {
 }
 
 model Atleta {
-  id                    Int            @id @default(autoincrement())
-  codigo                String         @unique
+  id                    Int              @id @default(autoincrement())
+  codigo                String           @unique
   nome                  String
   categoria             Categoria
   status                StatusAtleta
-  dataCadastro          DateTime       @map("data_cadastro")
+  dataCadastro          DateTime         @map("data_cadastro")
   observacoes           String?
-  ordemEntrada          Int?           @map("ordem_entrada")
+  ordemEntrada          Int?             @map("ordem_entrada")
   usuario               Usuario?
   participacoes         MembroGrupo[]
-  partidasLadoAJogador1 Partida[]      @relation("LadoAJogador1")
-  partidasLadoAJogador2 Partida[]      @relation("LadoAJogador2")
-  partidasLadoBJogador1 Partida[]      @relation("LadoBJogador1")
-  partidasLadoBJogador2 Partida[]      @relation("LadoBJogador2")
+  partidasLadoAJogador1 Partida[]        @relation("LadoAJogador1")
+  partidasLadoAJogador2 Partida[]        @relation("LadoAJogador2")
+  partidasLadoBJogador1 Partida[]        @relation("LadoBJogador1")
+  partidasLadoBJogador2 Partida[]        @relation("LadoBJogador2")
   ausencias             Substituicao[]
+  historico             HistoricoCiclo[]
 
   @@unique([categoria, ordemEntrada])
   @@map("atletas")
@@ -86,14 +87,15 @@ model Usuario {
 }
 
 model Ciclo {
-  id                Int         @id @default(autoincrement())
-  numero            Int         @unique
+  id                Int              @id @default(autoincrement())
+  numero            Int              @unique
   nome              String?
-  dataInicio        DateTime    @map("data_inicio")
-  dataFim           DateTime?   @map("data_fim")
-  dataLimiteEntrada DateTime?   @map("data_limite_entrada")
-  status            StatusCiclo @default(EM_ANDAMENTO)
+  dataInicio        DateTime         @map("data_inicio")
+  dataFim           DateTime?        @map("data_fim")
+  dataLimiteEntrada DateTime?        @map("data_limite_entrada")
+  status            StatusCiclo      @default(EM_ANDAMENTO)
   grupos            Grupo[]
+  historico         HistoricoCiclo[]
 
   @@map("ciclos")
 }
@@ -118,12 +120,14 @@ model Grupo {
 // em um grupo, com a vaga que ele ocupa. Vaga de 1 a 4, máximo de 4 membros
 // e um grupo por ciclo para cada atleta são regras do código (Bloco 2).
 model MembroGrupo {
-  id       Int    @id @default(autoincrement())
-  grupoId  Int    @map("grupo_id")
-  grupo    Grupo  @relation(fields: [grupoId], references: [id])
-  atletaId Int    @map("atleta_id")
-  atleta   Atleta @relation(fields: [atletaId], references: [id])
-  vaga     Int
+  id              Int           @id @default(autoincrement())
+  grupoId         Int           @map("grupo_id")
+  grupo           Grupo         @relation(fields: [grupoId], references: [id])
+  atletaId        Int           @map("atleta_id")
+  atleta          Atleta        @relation(fields: [atletaId], references: [id])
+  vaga            Int
+  desempateManual Int?          @map("desempate_manual") // TB manual: 1º, 2º, 3º no desempate, digitado pelo admin
+  movimentacao    Movimentacao?
 
   @@unique([grupoId, atletaId])
   @@unique([grupoId, vaga])
@@ -168,4 +172,41 @@ model Substituicao {
   nomeCoringa     String? @map("nome_coringa")
 
   @@map("substituicoes")
+}
+
+// Override do admin no fim do ciclo: manda a participação para um grupo
+// diferente do destino automático. Só existe linha quando há override.
+// Posição, destino automático e destino final são calculados (não gravados).
+model Movimentacao {
+  id                 Int         @id @default(autoincrement())
+  membroGrupoId      Int         @unique @map("membro_grupo_id")
+  membroGrupo        MembroGrupo @relation(fields: [membroGrupoId], references: [id])
+  grupoDestinoManual Int         @map("grupo_destino_manual") // número do grupo no próximo ciclo
+
+  @@map("movimentacoes")
+}
+
+// Snapshot do fechamento: uma linha por atleta por ciclo encerrado, com o
+// resultado oficial copiado (por isso os dados repetem o que está nas outras
+// tabelas). Imutável depois de gravado. Recebe também os ciclos antigos da
+// planilha (aba HISTÓRICO DOS CICLOS) na migração.
+model HistoricoCiclo {
+  id           Int       @id @default(autoincrement())
+  cicloId      Int       @map("ciclo_id")
+  ciclo        Ciclo     @relation(fields: [cicloId], references: [id])
+  atletaId     Int       @map("atleta_id")
+  atleta       Atleta    @relation(fields: [atletaId], references: [id])
+  categoria    Categoria
+  grupoNumero  Int       @map("grupo_numero")
+  posicao      Int
+  jogos        Int
+  vitorias     Int
+  derrotas     Int
+  gamesPro     Int       @map("games_pro")
+  gamesContra  Int       @map("games_contra")
+  saldo        Int
+  grupoDestino Int?      @map("grupo_destino") // "Novo Grupo" na planilha; vazio se o atleta saiu
+
+  @@unique([cicloId, atletaId])
+  @@map("historico_ciclos")
 }
