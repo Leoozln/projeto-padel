@@ -51,16 +51,21 @@ enum StatusCiclo {
 }
 
 model Atleta {
-  id            Int           @id @default(autoincrement())
-  codigo        String        @unique
-  nome          String
-  categoria     Categoria
-  status        StatusAtleta
-  dataCadastro  DateTime      @map("data_cadastro")
-  observacoes   String?
-  ordemEntrada  Int?          @map("ordem_entrada")
-  usuario       Usuario?
-  participacoes MembroGrupo[]
+  id                    Int            @id @default(autoincrement())
+  codigo                String         @unique
+  nome                  String
+  categoria             Categoria
+  status                StatusAtleta
+  dataCadastro          DateTime       @map("data_cadastro")
+  observacoes           String?
+  ordemEntrada          Int?           @map("ordem_entrada")
+  usuario               Usuario?
+  participacoes         MembroGrupo[]
+  partidasLadoAJogador1 Partida[]      @relation("LadoAJogador1")
+  partidasLadoAJogador2 Partida[]      @relation("LadoAJogador2")
+  partidasLadoBJogador1 Partida[]      @relation("LadoBJogador1")
+  partidasLadoBJogador2 Partida[]      @relation("LadoBJogador2")
+  ausencias             Substituicao[]
 
   @@unique([categoria, ordemEntrada])
   @@map("atletas")
@@ -96,12 +101,14 @@ model Ciclo {
 // Grupo só vira registro quando é confirmado (grupos-base na abertura do ciclo
 // ou grupo da fila aceito pelo admin). Por isso não tem campo de status.
 model Grupo {
-  id        Int           @id @default(autoincrement())
-  cicloId   Int           @map("ciclo_id")
-  ciclo     Ciclo         @relation(fields: [cicloId], references: [id])
-  categoria Categoria
-  numero    Int // 1 = A, 2 = B... a letra só aparece na tela
-  membros   MembroGrupo[]
+  id            Int            @id @default(autoincrement())
+  cicloId       Int            @map("ciclo_id")
+  ciclo         Ciclo          @relation(fields: [cicloId], references: [id])
+  categoria     Categoria
+  numero        Int // 1 = A, 2 = B... a letra só aparece na tela
+  membros       MembroGrupo[]
+  partidas      Partida[]
+  substituicoes Substituicao[]
 
   @@unique([cicloId, categoria, numero])
   @@map("grupos")
@@ -121,4 +128,44 @@ model MembroGrupo {
   @@unique([grupoId, atletaId])
   @@unique([grupoId, vaga])
   @@map("membros_grupo")
+}
+
+// Cada jogo do ciclo. As 3 partidas do grupo são criadas na abertura do ciclo,
+// a partir do rodízio (R1 = 1+4 x 2+3; R2 = 1+3 x 2+4; R3 = 1+2 x 3+4), e os
+// 4 jogadores ficam gravados (calculado uma vez e congelado).
+// Sem campo de status: "concluída" = gamesA e gamesB preenchidos; senão, pendente.
+model Partida {
+  id      Int   @id @default(autoincrement())
+  grupoId Int   @map("grupo_id")
+  grupo   Grupo @relation(fields: [grupoId], references: [id])
+  rodada  Int
+
+  ladoAJogador1Id Int    @map("lado_a_jogador1_id")
+  ladoAJogador1   Atleta @relation("LadoAJogador1", fields: [ladoAJogador1Id], references: [id])
+  ladoAJogador2Id Int    @map("lado_a_jogador2_id")
+  ladoAJogador2   Atleta @relation("LadoAJogador2", fields: [ladoAJogador2Id], references: [id])
+  ladoBJogador1Id Int    @map("lado_b_jogador1_id")
+  ladoBJogador1   Atleta @relation("LadoBJogador1", fields: [ladoBJogador1Id], references: [id])
+  ladoBJogador2Id Int    @map("lado_b_jogador2_id")
+  ladoBJogador2   Atleta @relation("LadoBJogador2", fields: [ladoBJogador2Id], references: [id])
+
+  gamesA Int? @map("games_a")
+  gamesB Int? @map("games_b")
+
+  @@unique([grupoId, rodada])
+  @@map("partidas")
+}
+
+// Coringa: como na planilha, registrado por grupo e ciclo (o ciclo vem do grupo).
+// O ausente é por ID; o coringa é só o nome, em texto livre (decisão 16).
+// nomeCoringa vazio = pendência "preencher coringa". Máximo de 3 por grupo: regra do código.
+model Substituicao {
+  id              Int     @id @default(autoincrement())
+  grupoId         Int     @map("grupo_id")
+  grupo           Grupo   @relation(fields: [grupoId], references: [id])
+  atletaAusenteId Int     @map("atleta_ausente_id")
+  atletaAusente   Atleta  @relation(fields: [atletaAusenteId], references: [id])
+  nomeCoringa     String? @map("nome_coringa")
+
+  @@map("substituicoes")
 }
