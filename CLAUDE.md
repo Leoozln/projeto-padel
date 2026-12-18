@@ -34,6 +34,7 @@ Rodrigo é pai e sócio do Leonardo e solicitou o sistema; Leonardo é quem dese
 - Coringa joga, mas não pontua; o atleta ausente não pontua nos jogos substituídos.
 - Fechamento de ciclo é transação atômica com rollback e é bloqueado por pendências.
 - Histórico fechado é imutável.
+- O que é calculado não é gravado: classificação do grupo, ranking geral, fila de espera (destino, vaga e status), status da partida e destino automático das subidas/descidas. Por isso não existem tabelas `ClassificacaoGrupo`, `RankingGeral` e `EntradaFilaEspera`, nem campos de status em `Grupo` e `Partida`. O resultado oficial de cada ciclo é congelado no `HistoricoCiclo` ao fechar.
 - Relacionamentos sempre por ID, nunca por nome. Não reproduza limites do Excel (linhas fixas, grupos até Z etc.).
 - Separe sempre: regra existente, melhoria técnica proposta e funcionalidade nova ainda não aprovada.
 
