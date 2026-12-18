@@ -8,6 +8,8 @@ dist/
 *.xlsm
 #Evitar que arquivos relacionados ao banco sejam enviados por engano ao GitHub
 *.sql
+#Exceção: o SQL das migrations do Prisma precisa ir para o GitHub
+!backend/prisma/migrations/**/migration.sql
 *.backup
 *.dump
 
